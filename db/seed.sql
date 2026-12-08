@@ -3,18 +3,18 @@
 -- 12 records, 4 genres x 3 records, 6 artists x 2 records, each with 4 pressings = 48 shop items.
 
 insert into records (cover_key, title, artist, release_year, genre, base_value) values
-  ('rec01', 'Sample Record 01', 'Sample Artist A', 1969, 'jazz',    150),
-  ('rec02', 'Sample Record 02', 'Sample Artist A', 1971, 'jazz',    220),
-  ('rec03', 'Sample Record 03', 'Sample Artist B', 1975, 'jazz',    310),
-  ('rec04', 'Sample Record 04', 'Sample Artist B', 1977, 'rock',    180),
-  ('rec05', 'Sample Record 05', 'Sample Artist C', 1980, 'rock',    260),
-  ('rec06', 'Sample Record 06', 'Sample Artist C', 1983, 'rock',    340),
-  ('rec07', 'Sample Record 07', 'Sample Artist D', 1986, 'funk',    140),
-  ('rec08', 'Sample Record 08', 'Sample Artist D', 1988, 'funk',    200),
-  ('rec09', 'Sample Record 09', 'Sample Artist E', 1991, 'funk',    280),
-  ('rec10', 'Sample Record 10', 'Sample Artist E', 1994, 'ambient', 120),
-  ('rec11', 'Sample Record 11', 'Sample Artist F', 1997, 'ambient', 240),
-  ('rec12', 'Sample Record 12', 'Sample Artist F', 2001, 'ambient', 400)
+  ('rec01', 'blinding fingers', 'weekday', 2020, 'rnb',    150),
+  ('rec02', 'beat it slow', 'mike jack offson', 1971, 'pop',    220),
+  ('rec03', 'man in the coffin', 'alice in paint', 1975, 'rock',    310),
+  ('rec04', 'war bacon', 'white sabbath', 1977, 'rock',    180),
+  ('rec05', 'in your room', 'ariel, detergent', 1980, 'shoegaze',    260),
+  ('rec06', 'clarify ft.coyote', 'zeee', 2012, 'edm',    340),
+  ('rec07', 'december hail', 'bows and lilies', 1986, 'rock',    140),
+  ('rec08', 'elliptical', 'mechanical instrument', 1988, 'math rock',    200),
+  ('rec09', 'yes pole', 'goon toliver', 2024, 'rap',    280),
+  ('rec10', 'heavy machinery license', 'olive oil gomez', 2019, 'soft pop', 120),
+  ('rec11', 'csap', 'nostalgic minecraft dude', 2008, 'ambient', 240),
+  ('rec12', 'bloodshoot', 'clubs and beats', 2001, 'ambient', 400)
 on conflict (cover_key) do nothing;
 
 insert into pressings (record_id, variant, rarity, value_mult)
