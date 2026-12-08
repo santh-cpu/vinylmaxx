@@ -1,0 +1,48 @@
+:root {
+  --bg: #14101f; --panel: #2a2140; --line: #7a6aa3; --ink: #f4f4fa; --dim: #a8a8b8;
+  --accent: #ffc83d; --bad: #ff6b5e; --ok: #6fdc8f;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+/* Drop a pixel font (e.g. an OFL one) at web/fonts/ and add an @font-face here to replace the fallback. */
+body { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+#app { max-width: 980px; margin: 0 auto; padding: 16px; }
+.hidden { display: none !important; }
+
+.panel {
+  background: var(--panel); padding: 12px; margin: 0 0 12px;
+  /* hard 2px stepped border, no radius: reads as pixel UI */
+  border: 2px solid var(--line); box-shadow: 4px 4px 0 #0b0b0f;
+}
+h1, h2, h3 { margin: 0 0 8px; letter-spacing: 2px; color: var(--accent); }
+h1 { font-size: 24px; } h2 { font-size: 18px; } h3 { font-size: 12px; }
+input, select, button {
+  font: inherit; color: var(--ink); background: #0b0b0f; border: 2px solid var(--line);
+  padding: 6px 10px; margin: 0 6px 6px 0;
+}
+button { cursor: pointer; background: var(--accent); color: #14101f; font-weight: bold; box-shadow: 2px 2px 0 #0b0b0f; }
+button:hover:not(:disabled) { background: #fff0a0; }
+button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.small { padding: 2px 8px; font-size: 11px; background: var(--line); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.msg { color: var(--bad); min-height: 1.5em; margin: 4px 0 0; }
+.bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+.stage { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; margin-bottom: 12px; }
+#screen { background: #0b0b0f; border: 2px solid var(--line); image-rendering: pixelated; image-rendering: crisp-edges; }
+#shop { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.slot { border: 2px solid var(--line); padding: 6px; background: #14101f; }
+.slot canvas { width: 96px; height: 96px; image-rendering: pixelated; display: block; margin: 0 auto 4px; }
+.slot .t { font-weight: bold; } .slot .a { color: var(--dim); font-size: 11px; }
+.slot .p { color: var(--accent); }
+.slot button { width: 100%; margin: 4px 0 0; }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+ul { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; }
+li { padding: 2px 0; border-bottom: 1px dotted #4a3b6b; }
+li.turn { color: var(--accent); }
+.rare { color: #5fb0f0; } .grail { color: #e96bf0; } .uncommon { color: #6fdc8f; }
+table { width: 100%; border-collapse: collapse; } td, th { padding: 4px; text-align: left; border-bottom: 1px dotted #4a3b6b; }
+
+@media (max-width: 720px) { .stage { grid-template-columns: 1fr; } #screen { width: 100%; height: auto; } }

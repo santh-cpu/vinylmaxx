@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vinyl Crate</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <section id="view-auth" class="panel">
+    <h1>VINYL CRATE</h1>
+    <input id="email" type="email" placeholder="email" autocomplete="username">
+    <input id="password" type="password" placeholder="password (8+ chars)" autocomplete="current-password">
+    <input id="display" type="text" placeholder="display name (sign up only)" maxlength="24">
+    <div class="row"><button id="btn-login">LOG IN</button><button id="btn-signup">SIGN UP</button></div>
+    <p id="auth-msg" class="msg"></p>
+  </section>
+
+  <section id="view-lobby" class="panel hidden">
+    <h2>LOBBY</h2>
+    <p>Playing as <b id="me-name"></b> <button id="btn-logout" class="small">log out</button></p>
+    <div class="row">
+      <label>players <select id="new-players"><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option></select></label>
+      <label>rounds <select id="new-rounds"><option>5</option><option selected>10</option><option>15</option></select></label>
+      <button id="btn-create">CREATE ROOM</button>
+    </div>
+    <div class="row"><input id="join-code" placeholder="ROOM CODE" maxlength="5"><button id="btn-join">JOIN</button></div>
+    <p id="lobby-msg" class="msg"></p>
+  </section>
+
+  <section id="view-room" class="hidden">
+    <header class="panel bar">
+      <span>ROOM <b id="room-code"></b></span>
+      <span id="turn-info"></span>
+      <span>CASH <b id="cash">-</b></span>
+      <button id="btn-leave" class="small">leave</button>
+    </header>
+
+    <div class="stage">
+      <canvas id="screen" width="320" height="180"></canvas>
+      <div id="shop" class="panel"></div>
+    </div>
+
+    <div class="cols">
+      <div class="panel"><h3>PLAYERS</h3><ul id="players"></ul></div>
+      <div class="panel"><h3>GOALS</h3><ul id="goals"></ul></div>
+      <div class="panel"><h3>MY COLLECTION</h3><ul id="inventory"></ul></div>
+      <div class="panel"><h3>LOG</h3><ul id="log"></ul></div>
+    </div>
+
+    <div class="panel actions">
+      <button id="btn-start" class="hidden">START GAME</button>
+      <button id="btn-pass">PASS</button>
+      <span id="room-msg" class="msg"></span>
+    </div>
+    <div id="final" class="panel hidden"></div>
+  </section>
+
+</main>
+<script src="palette.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

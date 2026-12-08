@@ -1,0 +1,106 @@
+# Vinyl Crate stack: nginx -> (static web | GoTrue auth | PostgREST RPC | Go backend) -> Postgres.
+# Start with: ./scripts/gen_env.sh && docker compose up --build
+# NOTE: image tags below were written from memory and have not been pulled/tested.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: vinyl
+      AUTHENTICATOR_PASSWORD: ${AUTHENTICATOR_PASSWORD}
+      AUTH_ADMIN_PASSWORD: ${AUTH_ADMIN_PASSWORD}
+      GAME_BACKEND_PASSWORD: ${GAME_BACKEND_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U postgres -d vinyl"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+      
+  auth:
+    image: supabase/gotrue:v2.158.1
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${PUBLIC_URL}
+      GOTRUE_SITE_URL: ${PUBLIC_URL}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${AUTH_ADMIN_PASSWORD}@db:5432/vinyl?search_path=auth
+      DB_NAMESPACE: auth
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_ISSUER: ${PUBLIC_URL}
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"   # no SMTP in dev: email signups are auto-confirmed
+    restart: unless-stopped
+
+  # Applies db/schema.sql + db/seed.sql once GoTrue has created auth.users. Safe to re-run.
+  migrate:
+    image: postgres:16-alpine
+    profiles : ["tools"]
+    depends_on:
+      db: { condition: service_healthy }
+      auth: { condition: service_started }
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./db:/db:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        P="psql -h db -U postgres -d vinyl -v ON_ERROR_STOP=1 -tA"
+        until [ "$$($$P -c "select to_regclass('auth.users') is not null")" = "t" ]; do
+          echo "waiting for GoTrue to create auth.users..."; sleep 2
+        done
+        if [ "$$($$P -c "select to_regclass('public.rooms') is null")" = "t" ]; then
+          $$P -f /db/schema.sql
+        else
+          echo "schema already applied"
+        fi
+        $$P -f /db/seed.sql
+        echo "migrate done"
+    restart: "no"
+
+  rest:
+    image: postgrest/postgrest:v12.2.3
+    depends_on:
+      db : {condition: service_healthy}
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${AUTHENTICATOR_PASSWORD}@db:5432/vinyl
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_DB_MAX_ROWS: "500"
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    depends_on:
+      db : {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgres://game_backend:${GAME_BACKEND_PASSWORD}@db:5432/vinyl
+      JWT_SECRET: ${JWT_SECRET}
+      ROOM_TTL: 2h
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on: [auth, rest, backend]
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./web:/usr/share/nginx/html:ro
+    restart: unless-stopped
+
+volumes:
+  pgdata:
