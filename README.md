@@ -1,4 +1,4 @@
-# Vinyl Crate
+# Vinyl Maxx
 
 Competitive multiplayer vinyl-collecting game. Postgres holds the rules; Go only creates rooms, streams events and reaps dead rooms.
 
